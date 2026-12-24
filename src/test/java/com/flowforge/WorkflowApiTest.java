@@ -66,6 +66,13 @@ class WorkflowApiTest {
                         .andExpect(jsonPath("$.steps[2].state").value("BLOCKED"))
                         .andExpect(jsonPath("$.attempts").isEmpty());
                 mvc.perform(get("/api/runs?state=RUNNING&size=1")).andExpect(jsonPath("$[0].id").value(run));
+                mvc.perform(get("/api/metrics")).andExpect(status().isOk())
+                        .andExpect(jsonPath("$.total").value(1))
+                        .andExpect(jsonPath("$.running").value(1))
+                        .andExpect(jsonPath("$.ready").value(1))
+                        .andExpect(jsonPath("$.retries").value(0));
+                mvc.perform(get("/api/runs")).andExpect(jsonPath("$[0].name").value("report"));
+                mvc.perform(get("/dashboard.js")).andExpect(status().isOk());
                 mvc.perform(get("/api/runs?size=0")).andExpect(status().isBadRequest());
                 mvc.perform(get("/api/runs/{id}",UUID.randomUUID())).andExpect(status().isNotFound());
             }

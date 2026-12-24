@@ -36,6 +36,11 @@ class WorkflowController {
         return service.detail(id);
     }
 
+    @GetMapping("/metrics")
+    Map<String,Object> metrics() {
+        return service.metrics();
+    }
+
     @GetMapping("/runs")
     List<Map<String,Object>> list(@RequestParam(defaultValue="0") int page,
                                   @RequestParam(defaultValue="20") int size,

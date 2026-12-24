@@ -33,8 +33,20 @@ class WorkflowRepository {
         db.update("INSERT INTO step_dependency(run_id,child_id,parent_id) VALUES (?,?,?)", run,child,parent);
     }
 
+    Map<String,Object> metrics() {
+        return db.queryForMap("""
+                SELECT count(*) AS total,
+                       count(*) FILTER (WHERE state='RUNNING') AS running,
+                       count(*) FILTER (WHERE state='SUCCEEDED') AS succeeded,
+                       count(*) FILTER (WHERE state='FAILED') AS failed,
+                       (SELECT count(*) FROM step_attempt WHERE attempt_number>1) AS retries,
+                       (SELECT count(*) FROM step_run WHERE state='READY' AND available_at<=now()) AS ready
+                FROM workflow_run
+                """);
+    }
+
     Optional<Map<String,Object>> run(UUID id) {
-        return db.queryForList("SELECT * FROM workflow_run WHERE id=?",id).stream().findFirst();
+        return db.queryForList("SELECT r.*,d.name FROM workflow_run r JOIN workflow_definition d ON r.definition_id=d.id WHERE r.id=?",id).stream().findFirst();
     }
 
     List<Map<String,Object>> steps(UUID id) {
@@ -53,8 +65,9 @@ class WorkflowRepository {
 
     List<Map<String,Object>> list(String state, int size, long offset) {
         return db.queryForList("""
-                SELECT * FROM workflow_run WHERE (?::text IS NULL OR state=?)
-                ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?
+                SELECT r.*,d.name FROM workflow_run r JOIN workflow_definition d ON r.definition_id=d.id
+                WHERE (?::text IS NULL OR r.state=?)
+                ORDER BY r.created_at DESC,r.id DESC LIMIT ? OFFSET ?
                 """,state,state,size,offset);
     }
 }

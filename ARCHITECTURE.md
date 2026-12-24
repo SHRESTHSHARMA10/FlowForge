@@ -60,3 +60,7 @@ Use PostgreSQL READ COMMITTED and consistent run-before-step ordering for transi
 ## Boundaries
 
 Manual submission and built-in demo handlers only for the first release. Cron scheduling, cancellation, arbitrary user code, multi-tenancy and remote deployment are outside the six-day target.
+
+## Monitoring
+
+The API profile serves the React bundle from static resources. It polls GET /api/metrics, /api/workers, /api/runs and the selected run every five seconds. The dashboard is read-only. The separate requests can reflect slightly different instants. A failed refresh preserves the previous snapshot with a warning. Online status is computed with PostgreSQL time and does not affect lease ownership. Aggregate counts currently scan historical data, appropriate for the local demo.

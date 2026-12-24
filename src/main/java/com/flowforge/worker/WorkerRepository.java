@@ -25,7 +25,9 @@ class WorkerRepository {
 
     List<Map<String,Object>> workers() {
         return db.queryForList("""
-                SELECT w.id,w.capacity,w.last_heartbeat,count(s.id) AS active_leases
+                SELECT w.id,w.capacity,w.last_heartbeat,
+                       w.last_heartbeat >= now()-interval '15 seconds' AS online,
+                       count(s.id) AS active_leases
                 FROM worker w LEFT JOIN step_run s ON s.worker_id=w.id AND s.lease_expires_at>now()
                 GROUP BY w.id ORDER BY w.last_heartbeat DESC
                 """);

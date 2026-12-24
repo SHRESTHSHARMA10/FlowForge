@@ -50,3 +50,17 @@ Local sh mvnw verify passed 15/15 with no skips, including WorkerConcurrencyTest
 
 WorkerRuntime renews active leases and scans for expiry. WorkerRepository rechecks ownership under lock, retries failures, records DEAD steps and skips descendants. RecoveryTest covers competing recoverers, stale tokens, backoff and independent branches. Updated README.
 Offline Maven graph and handler tests passed 12/12. RecoveryTest compiled but Docker discovery failed in this sandbox. Run sh mvnw verify locally. Forced expiry tests do not replace a process-kill demo. No manual dead-step replay yet.
+
+## Day 4 verified and Day 5 dashboard
+
+User terminal confirmed 17/17 Day 4 tests. Added frontend React source, tests and packaged static assets. Updated WorkflowController, WorkflowService, WorkflowRepository and WorkerRepository with monitoring reads. Added DashboardWebTest and extended WorkflowApiTest. Ignored the editor-specific .vscode/settings.json and frontend node_modules. No schema or task execution changes.
+
+npm test passed 5/5 and clean offline install reproduced the bundle byte for byte. Direct ./mvnw was denied. sh mvnw verify on Java 21 passed 14 tests including 2 dashboard web tests, with four Docker discovery errors in integration test classes. Pending local terminal verification of PostgreSQL queries and live browser smoke test. Commit after full verification.
+
+## Day 5 build verification
+
+Confirmed the local Maven reports show 19/19 passing and reran frontend tests (5/5). Added scripts/preview.sh for an isolated synthetic recovery preview. Shell syntax validated. Browser and live API checks pending Docker access. No commit or push requested.
+
+## Day 5 live preview verified
+
+Observed the live browser update automatically from one running workflow to four successes and one retry. The oldest run showed four completed steps, an expired validation lease and a successful retry by another worker. The worker pool showed one stale and one online worker. Failed filter showed an empty list and All states restored all runs. No browser console errors or warnings observed. Preview used a seeded lease, not a killed process. The synthetic first attempt predates run creation, so its duration is not benchmark data. Day 6 should use a real process termination.

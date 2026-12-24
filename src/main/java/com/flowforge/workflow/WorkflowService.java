@@ -62,6 +62,10 @@ class WorkflowService {
         return run;
     }
 
+    Map<String,Object> metrics() {
+        return repo.metrics();
+    }
+
     List<Map<String,Object>> list(String state, int size, long offset) {
         return repo.list(state, size, offset);
     }
