@@ -36,3 +36,8 @@ Added WorkflowController, WorkflowService, WorkflowRepository and WorkflowApiTes
 ## Day 2 verified · 25 December 2026
 
 User ran sh mvnw verify locally. BUILD SUCCESS, 11 passed, zero failures, errors or skips. WorkflowApiTest confirmed persistence across API restarts. Spring Boot repackaged the JAR. Updated README.md, AGENTS.md and this log. First local Git checkpoint combines Days 1 and 2. Next implement worker claims and bounded execution. Runs currently queue without executing.
+
+## Day 3 implementation · pending Docker verification
+
+Added worker package (WorkerRepository, WorkerRuntime, WorkerController, ReportHandlers), ReportHandlersTest and WorkerConcurrencyTest. Updated README. Fixed-capacity polling, heartbeat, SKIP LOCKED claims, token-checked completion, parent result aggregation and serialised joins are implemented.
+sh mvnw -o -Dtest=GraphValidatorTest,ReportHandlersTest test passed 12/12. sh mvnw -o -Dtest=WorkerConcurrencyTest test stopped at Docker discovery before the PostgreSQL assertions. Run sh mvnw verify locally. Day 4 must renew leases and handle failed or expired attempts.

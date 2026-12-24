@@ -2,7 +2,7 @@
 
 FlowForge is a planned Java workflow engine for running dependent background tasks across multiple worker processes. Its central question is simple. What happens to a half-finished workflow when a worker disappears?
 
-**Status** — Day 2 API verified, including persistence across API restarts. Worker execution is planned for Day 3.
+**Status** — Day 2 API verified, including persistence across API restarts. Day 3 workers are implemented pending PostgreSQL concurrency verification.
 
 ## Local verification
 
@@ -49,4 +49,14 @@ Read [the architecture](ARCHITECTURE.md), [the six-day plan](ROADMAP.md) and [cu
 
 ## Local API
 
-POST the JSON example in ARCHITECTURE.md to `/api/workflows`. Use the returned id in `POST /api/workflows/{id}/runs`. Inspect the new run with `GET /api/runs/{id}` or list recent runs with `GET /api/runs?page=0&size=20&state=RUNNING`. Page numbering starts at zero. State is optional. Runs remain queued until workers are implemented.
+POST the JSON example in ARCHITECTURE.md to `/api/workflows`. Use the returned id in `POST /api/workflows/{id}/runs`. Inspect the new run with `GET /api/runs/{id}` or list recent runs with `GET /api/runs?page=0&size=20&state=RUNNING`. Page numbering starts at zero. State is optional. Runs remain queued until a worker starts.
+
+## Worker processes
+
+After verification, launch one or more processes from separate terminals with the same database environment as the API.
+
+```sh
+java -jar target/flowforge-0.1.0-SNAPSHOT.jar --spring.profiles.active=worker --flowforge.capacity=2
+```
+
+Each process registers a UUID, updates its heartbeat every five seconds and polls once per free slot with a 250 ms delay. GET /api/workers shows registrations including historical ones. Inspect last_heartbeat and active_leases. The report uses three synthetic sales. Successful completion stores the output in step_result. Leases last 15 seconds. A crash, slow handler or failed attempt can leave a step RUNNING until Day 4 recovery is implemented.
