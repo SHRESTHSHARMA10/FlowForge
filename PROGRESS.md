@@ -41,3 +41,7 @@ User ran sh mvnw verify locally. BUILD SUCCESS, 11 passed, zero failures, errors
 
 Added worker package (WorkerRepository, WorkerRuntime, WorkerController, ReportHandlers), ReportHandlersTest and WorkerConcurrencyTest. Updated README. Fixed-capacity polling, heartbeat, SKIP LOCKED claims, token-checked completion, parent result aggregation and serialised joins are implemented.
 sh mvnw -o -Dtest=GraphValidatorTest,ReportHandlersTest test passed 12/12. sh mvnw -o -Dtest=WorkerConcurrencyTest test stopped at Docker discovery before the PostgreSQL assertions. Run sh mvnw verify locally. Day 4 must renew leases and handle failed or expired attempts.
+
+## Day 3 verified
+
+Local sh mvnw verify passed 15/15 with no skips, including WorkerConcurrencyTest. JAR packaged. Next implement recovery.

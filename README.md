@@ -2,7 +2,7 @@
 
 FlowForge is a planned Java workflow engine for running dependent background tasks across multiple worker processes. Its central question is simple. What happens to a half-finished workflow when a worker disappears?
 
-**Status** — Day 2 API verified, including persistence across API restarts. Day 3 workers are implemented pending PostgreSQL concurrency verification.
+**Status** — Day 2 API verified, including persistence across API restarts. Day 3 PostgreSQL concurrency tests passed.
 
 ## Local verification
 
