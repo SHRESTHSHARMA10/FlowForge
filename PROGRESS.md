@@ -45,3 +45,8 @@ sh mvnw -o -Dtest=GraphValidatorTest,ReportHandlersTest test passed 12/12. sh mv
 ## Day 3 verified
 
 Local sh mvnw verify passed 15/15 with no skips, including WorkerConcurrencyTest. JAR packaged. Next implement recovery.
+
+## Day 4 recovery · awaiting PostgreSQL verification
+
+WorkerRuntime renews active leases and scans for expiry. WorkerRepository rechecks ownership under lock, retries failures, records DEAD steps and skips descendants. RecoveryTest covers competing recoverers, stale tokens, backoff and independent branches. Updated README.
+Offline Maven graph and handler tests passed 12/12. RecoveryTest compiled but Docker discovery failed in this sandbox. Run sh mvnw verify locally. Forced expiry tests do not replace a process-kill demo. No manual dead-step replay yet.
