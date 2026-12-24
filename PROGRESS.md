@@ -64,3 +64,24 @@ Confirmed the local Maven reports show 19/19 passing and reran frontend tests (5
 ## Day 5 live preview verified
 
 Observed the live browser update automatically from one running workflow to four successes and one retry. The oldest run showed four completed steps, an expired validation lease and a successful retry by another worker. The worker pool showed one stale and one online worker. Failed filter showed an empty list and All states restored all runs. No browser console errors or warnings observed. Preview used a seeded lease, not a killed process. The synthetic first attempt predates run creation, so its duration is not benchmark data. Day 6 should use a real process termination.
+
+## Day 6 release verification
+
+Day 5 commit `f92c997` excludes the locally generated dashboard bundle. The release run used `bash scripts/verify.sh`. Checked target/verify.log, target/frontend-check.log, target/process.log and target/benchmark.txt. The process test used a fresh PostgreSQL container, the API and separate worker JVMs. Reviewed and copied both browser captures into docs/. The seeded Day 5 preview was not used for these measurements.
+
+### Measured results · 25 December 2026 (IST)
+
+macOS 27.0.1 on ARM64, 10 logical CPUs, Java 21.0.13.1 and PostgreSQL 16.16 in Docker. Maven passed 19/19 tests, the frontend passed 5/5 and the separate process benchmark passed 1/1.
+
+| Workers | Jobs | Elapsed (s) | Jobs/s | p50 (ms) | p95 (ms) | p99 (ms) | Retries | Failed | Failure rate |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 10 | 5.119 | 1.95 | 4540.2 | 5053.0 | 5053.0 | 0 | 0 | 0.00% |
+| 1 | 100 | 52.155 | 1.92 | 45434.0 | 51312.8 | 51821.1 | 0 | 0 | 0.00% |
+| 3 | 10 | 1.740 | 5.75 | 1551.0 | 1702.1 | 1702.1 | 0 | 0 | 0.00% |
+| 3 | 100 | 17.510 | 5.71 | 15110.5 | 17049.4 | 17225.6 | 0 | 0 | 0.00% |
+
+For 100 workflows, throughput rose from 1.92 to 5.71 jobs/s with three workers. All 220 benchmark workflows succeeded. The dashboard counts 221 because it also includes the separate crash experiment.
+
+**Crash experiment.** The harness killed worker JVM 8889 during PUBLISH (exit 137). PostgreSQL lease expiry was observed 15.049 seconds after termination. Replacement JVM 9062 finished the workflow 16.944 seconds after termination. One attempt expired and one retry succeeded. The three previously completed steps each ran once. Four unique successful steps produced four stored results. The original claim was rejected both before and after replacement.
+
+Run ID `5f98726b-9dc7-4564-aa93-2a6613f2fbdb`. The test exercised one isolated process loss. The four throughput batches ran without fault injection. See README for the timing definitions and limitations.
